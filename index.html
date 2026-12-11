@@ -1219,31 +1219,103 @@
           fat100: 30.9,
         },
         '4000417025005': {
-          name: 'Alpenmilch Schokolade',
-          brand: 'Ritter Sport',
-          kcal100: 535,
-          protein100: 7.6,
-          carbs100: 56.0,
-          fat100: 31.0,
-        },
-        '4008400404127': {
-          name: 'Kinder Schokolade',
-          brand: 'Ferrero',
-          kcal100: 566,
-          protein100: 8.7,
-          carbs100: 53.5,
-          fat100: 35.0,
-        },
-      };
-
-      function loadStorage(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch (e) {
-          return fallback;
-        }
+    <style>
+      /* =====================================================================
+       1. GRUNDLAGEN & SKALIERUNGSSCHUTZ (KEIN EXTERNAL CDN, KEIN ZOOM-BUG)
+       ===================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
       }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        background-color: #0b1120;
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+    /* Fixed Bottom Navigation Bar (4 exakt gleiche Spalten) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background-color: rgba(17, 24, 39, 0.98);
+      border-top: 1px solid #1f2937;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 8px 4px;
+    }
+
+    /* Kleine Hilfsbox für API-Key & Modus-Status */
+    .api-box {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .api-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .status-ai {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-local {
+      background-color: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-mini {
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
+    .btn-danger-soft {
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
 
       function saveStorage(key, data) {
         try {
@@ -1398,93 +1470,94 @@
 
         entries.forEach((item) => {
           eaten += Number(item.kcal) || 0;
-          sumP += Number(item.protein) || 0;
-          sumC += Number(item.carbs) || 0;
-          sumF += Number(item.fat) || 0;
-        });
+        <!-- SUB-TAB B: KI-SPRACHE (CONSERVATIVE DEFICIT ESTIMATOR + GEMINI KEY) -->
+        <div id="subpanel-voice" class="subpanel">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+              <h2 class="card-title" style="margin:0;">KI-Sprachschätzer</h2>
+              <span class="badge-pill">+15–20% Defizit-Puffer</span>
+            </div>
+            <p class="card-desc">
+              Halte den Mikrofon-Button gedrückt, um auf Deutsch einzusprechen, oder tippe deine Mahlzeit ein. Gesprochene Lebensmittel &amp; Mengen (z. B. „zwei gekochte Eier“) werden exakt erfasst und großzügig gepuffert.
+            </p>
 
-        eaten = Math.round(eaten);
+            <!-- Lokaler Gemini API-Key Manager (nur localStorage) -->
+            <div class="api-box">
+              <div class="api-status-row">
+                <span style="font-size:12px; font-weight:700; color:#e2e8f0;">Gemini API-Schlüssel (lokal gespeichert)</span>
+                <span id="ai-mode-badge" class="status-tag status-local">Modus: Lokaler Schätzer</span>
+              </div>
+              <label for="gemini-api-key-input" style="font-size:12px; color:#94a3b8;">
+                Optional für echte Gemini-KI – bleibt nur in deinem Browser (<code>localStorage</code>):
+              </label>
+              <input
+                type="password"
+                id="gemini-api-key-input"
+                autocomplete="off"
+                placeholder="AIzaSy... (leer lassen für lokalen Schätzer)"
+              />
+              <div class="btn-row-3">
+                <button type="button" class="btn-secondary btn-mini" id="btn-save-api-key">💾 Speichern</button>
+                <button type="button" class="btn-secondary btn-mini" id="btn-test-api-key">🧪 Testen</button>
+                <button type="button" class="btn-danger-soft btn-mini" id="btn-clear-api-key">🗑️ Löschen</button>
+              </div>
+              <p id="api-key-feedback" style="font-size:12px; color:#94a3b8; margin:8px 0 0 0;">
+                Ohne API-Key läuft der verbesserte lokale Schätzer mit Mengenerkennung (ohne Rührei-Fehlzuordnung).
+              </p>
+            </div>
 
-        document.getElementById('stat-target').textContent = `${fmtNum(targets.target)} kcal`;
-        document.getElementById('stat-eaten').textContent = `${fmtNum(eaten)} kcal`;
-        document.getElementById('stat-tdee').textContent = `${fmtNum(targets.tdee)} kcal`;
+            <div class="form-group">
+              <button
+                type="button"
+                class="btn-primary"
+                id="btn-mic-toggle"
+                style="touch-action:none; user-select:none; -webkit-user-select:none;"
+              >
+                🎙️ Gedrückt halten zum Sprechen (Deutsch)
+              </button>
+            </div>
 
-        // Ring berechnen (Umfang = 314.16)
-        const remaining = targets.target - eaten;
-        const ringEl = document.getElementById('ring-progress');
-        const ringValEl = document.getElementById('ring-remaining');
-        const ringLblEl = document.getElementById('ring-sublabel');
-        const ratio = Math.min(1, Math.max(0, eaten / targets.target));
-        ringEl.style.strokeDashoffset = (314.16 * (1 - ratio)).toFixed(2);
+            <div class="form-group">
+              <label for="voice-text">Mahlzeit beschreiben (gesprochen oder getippt)</label>
+              <textarea id="voice-text" placeholder="z. B. zwei gekochte Eier, eine Scheibe Vollkornbrot und ein schwarzer Kaffee..."></textarea>
+            </div>
 
-        if (remaining >= 0) {
-          ringValEl.textContent = fmtNum(remaining);
-          ringLblEl.textContent = 'Verbleibend';
-          ringEl.setAttribute('stroke', '#10b981');
-        } else {
-          ringValEl.textContent = `+${fmtNum(Math.abs(remaining))}`;
-          ringLblEl.textContent = 'Über Ziel';
-          ringEl.setAttribute('stroke', '#ef4444');
-        }
+            <label>Beispiel-Prompts zum Testen:</label>
+            <div class="chip-row">
+              <button type="button" class="chip voice-sample" data-text="zwei gekochte Eier mit einer Scheibe Vollkornbrot">2 gekochte Eier + Brot</button>
+              <button type="button" class="chip voice-sample" data-text="Gulasch mit Nudeln, großer Teller, und ein Cappuccino">Gulasch &amp; Nudeln + Cappuccino</button>
+              <button type="button" class="chip voice-sample" data-text="Hähnchen-Curry mit Reis und Kokosmilch, normale Portion">Hähnchen-Curry mit Reis</button>
+            </div>
 
-        // Aktives Defizit (Gesamtbedarf minus gegessene Kalorien)
-        const activeDeficit = targets.tdee - eaten;
-        const defBox = document.getElementById('deficit-box');
-        const defTitle = document.getElementById('deficit-box-title');
-        const defSub = document.getElementById('deficit-box-sub');
-        const defNum = document.getElementById('stat-active-deficit');
+            <div class="grid-2" style="align-items:end;">
+              <div>
+                <label for="voice-meal">Mahlzeit</label>
+                <select id="voice-meal">
+                  <option value="Frühstück">Frühstück</option>
+                  <option value="Mittag" selected>Mittag</option>
+                  <option value="Abendessen">Abendessen</option>
+                  <option value="Snack">Snack</option>
+                </select>
+              </div>
+              <button type="button" class="btn-green" id="btn-estimate-ai">✨ Großzügig schätzen</button>
+            </div>
+          </div>
 
-        if (activeDeficit >= 0) {
-          defBox.classList.remove('surplus');
-          defTitle.textContent = 'Aktives Defizit heute';
-          const weeklyLoss = ((activeDeficit * 7) / 7000).toFixed(2).replace('.', ',');
-          defSub.textContent = `Prognose: ~${weeklyLoss} kg / Woche`;
-          defNum.textContent = `-${fmtNum(activeDeficit)} kcal`;
-        } else {
-          defBox.classList.add('surplus');
-          defTitle.textContent = 'Kalorienüberschuss heute';
-          defSub.textContent = 'Über deinem Gesamtbedarf (TDEE)';
-          defNum.textContent = `+${fmtNum(Math.abs(activeDeficit))} kcal`;
-        }
+          <!-- KI Ergebnis-Liste -->
+          <div class="card" id="ai-results-card" style="display:none; border-color:#10b981;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <h3 class="card-title" style="margin:0;">Schätzung (inkl. +15–20% Puffer)</h3>
+                <p class="card-desc" id="ai-source-caption" style="margin:0;">Kalorien bei Bedarf direkt anpassen</p>
+              </div>
+              <strong id="ai-total-kcal" style="font-size:16px; color:#10b981;">0 kcal</strong>
+            </div>
 
-        // Makro-Balken
-        const pPct = Math.min(100, Math.round((sumP / targets.proteinGoal) * 100));
-        const cPct = Math.min(100, Math.round((sumC / targets.carbsGoal) * 100));
-        const fPct = Math.min(100, Math.round((sumF / targets.fatGoal) * 100));
+            <div id="ai-items-container"></div>
 
-        document.getElementById('macro-p-val').textContent = `${Math.round(sumP)} g`;
-        document.getElementById('macro-p-pct').textContent = `${pPct}%`;
-        document.getElementById('bar-p').style.width = `${pPct}%`;
-
-        document.getElementById('macro-c-val').textContent = `${Math.round(sumC)} g`;
-        document.getElementById('macro-c-pct').textContent = `${cPct}%`;
-        document.getElementById('bar-c').style.width = `${cPct}%`;
-
-        document.getElementById('macro-f-val').textContent = `${Math.round(sumF)} g`;
-        document.getElementById('macro-f-pct').textContent = `${fPct}%`;
-        document.getElementById('bar-f').style.width = `${fPct}%`;
-
-        // Eintragsliste
-        const listEl = document.getElementById('diary-entries-list');
-        if (entries.length === 0) {
-          listEl.innerHTML = `<p class="card-desc" style="text-align:center; padding:14px 0; margin:0;">Noch keine Einträge für diesen Tag. Tippe unten auf <strong>Hinzufügen</strong>.</p>`;
-          return;
-        }
-
-        listEl.innerHTML = entries
-          .map((item) => {
-            let badge = `<span class="src-badge src-man">Manuell</span>`;
-            if (item.source === 'EAN') badge = `<span class="src-badge src-ean">EAN</span>`;
-            if (item.source === 'KI') badge = `<span class="src-badge src-ai">KI</span>`;
-
-            return `
-              <div class="entry-item">
-                <div class="entry-info">
-                  <p class="entry-name">${badge}${esc(item.name)}</p>
-                  <p class="entry-meta">
-                    ${esc(item.meal)} · P: ${Math.round(item.protein || 0)}g · KH: ${Math.round(item.carbs || 0)}g · F: ${Math.round(item.fat || 0)}g
-                  </p>
-                </div>
+            <button type="button" class="btn-green" id="btn-add-ai-items">+ Ausgewählte ins Tagebuch übernehmen</button>
+          </div>
+        </div>
                 <div class="entry-right">
                   <span class="entry-kcal">${fmtNum(item.kcal)} kcal</span>
                   <button type="button" class="btn-del" data-del-id="${item.id}" aria-label="Eintrag löschen">✕</button>
@@ -1524,107 +1597,14 @@
       }
 
       // =====================================================================
-      // 6. SUB-TAB A: BARCODE SCANNER & OPEN FOOD FACTS
+      // 1. LOCAL STORAGE & INITIAL STATE
       // =====================================================================
-      const camBtn = document.getElementById('btn-toggle-cam');
-      const camBox = document.getElementById('camera-box');
-      const camVideo = document.getElementById('camera-video');
-      const camNotice = document.getElementById('camera-notice');
-
-      camBtn.addEventListener('click', () => {
-        if (state.camStream) {
-          stopCamera();
-        } else {
-          startCamera();
-        }
-      });
-
-      async function startCamera() {
-        camNotice.style.display = 'none';
-        if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          camNotice.style.display = 'block';
-          return;
-        }
-
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'environment' },
-            audio: false,
-          });
-          state.camStream = stream;
-          camVideo.srcObject = stream;
-          await camVideo.play();
-          camBox.style.display = 'block';
-          camBtn.textContent = '⏹️ Kamera stoppen';
-
-          const detector = new window.BarcodeDetector({
-            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'],
-          });
-
-          state.camTimer = setInterval(async () => {
-            if (!state.camStream || camVideo.readyState < 2) return;
-            try {
-              const codes = await detector.detect(camVideo);
-              if (codes && codes.length > 0) {
-                const code = codes[0].rawValue;
-                document.getElementById('ean-input').value = code;
-                stopCamera();
-                showToast(`Barcode erkannt: ${code}`);
-                lookupBarcode(code);
-              }
-            } catch (err) {}
-          }, 450);
-        } catch (err) {
-          camNotice.style.display = 'block';
-          stopCamera();
-        }
-      }
-
-      function stopCamera() {
-        if (state.camTimer) {
-          clearInterval(state.camTimer);
-          state.camTimer = null;
-        }
-        if (state.camStream) {
-          state.camStream.getTracks().forEach((t) => t.stop());
-          state.camStream = null;
-        }
-        camBox.style.display = 'none';
-        camBtn.textContent = '📷 Kamera-Scanner starten';
-      }
-
-      async function lookupBarcode(rawCode) {
-        const code = String(rawCode || '').replace(/\D/g, '');
-        if (!code) {
-          showToast('Bitte eine gültige EAN-Nummer eingeben.', true);
-          return;
-        }
-
-        const resCard = document.getElementById('barcode-result-card');
-        resCard.style.display = 'none';
-        showToast('Suche Produktdaten...');
-
-        try {
-          const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json`);
-          if (!resp.ok) throw new Error('API nicht erreichbar');
-          const data = await resp.json();
-
-          if (data.status === 1 && data.product) {
-            const p = data.product;
-            const n = p.nutriments || {};
-            let kcal100 = Number(n['energy-kcal_100g']);
-            if (!kcal100 && n['energy_100g']) {
-              kcal100 = Math.round(Number(n['energy_100g']) / 4.184);
-            }
-
-            state.currentProduct = {
-              name: p.product_name_de || p.product_name || `Produkt (${code})`,
-              brand: p.brands || 'Open Food Facts',
-              kcal100: Math.round(kcal100 || 0),
-              protein100: Number(n['proteins_100g']) || 0,
-              carbs100: Number(n['carbohydrates_100g']) || 0,
-              fat100: Number(n['fat_100g']) || 0,
-            };
+      const KEYS = {
+        PROFILE: 'defizitpal_v2_profile',
+        LOGS: 'defizitpal_v2_logs',
+        FAVS: 'defizitpal_v2_favs',
+        GEMINI_KEY: 'defizitpal_v2_gemini_api_key',
+      };
             displayBarcodeProduct();
             return;
           }
@@ -1712,18 +1692,19 @@
         const rec = new SpeechRec();
         rec.lang = 'de-DE';
         rec.continuous = true;
-        rec.interimResults = true;
-        state.recognition = rec;
-
-        let savedText = '';
-
-        rec.onstart = () => {
-          state.isRecording = true;
-          savedText = voiceTextarea.value.trim();
-          if (savedText) savedText += ' ';
-          micBtn.textContent = '⏹️ Aufnahme stoppen (sprich jetzt...)';
-          micBtn.classList.add('btn-recording');
-        };
+      const state = {
+        profile: loadStorage(KEYS.PROFILE, DEFAULT_PROFILE),
+        logs: loadStorage(KEYS.LOGS, {}),
+        favorites: loadStorage(KEYS.FAVS, STARTER_FAVORITES),
+        geminiApiKey: loadStorage(KEYS.GEMINI_KEY, ''),
+        selectedDate: getTodayStr(),
+        currentProduct: null,
+        aiItems: [],
+        camStream: null,
+        camTimer: null,
+        recognition: null,
+        isRecording: false,
+      };
 
         rec.onresult = (event) => {
           let interim = '';
@@ -1971,37 +1952,480 @@
       });
 
       // =====================================================================
-      // 8. SUB-TAB C: MANUELLER EINTRAG
+      // 7. SUB-TAB B: KI-SPRACHSCHÄTZER (PUSH-TO-TALK + GEMINI API + FALLBACK)
       // =====================================================================
-      document.getElementById('btn-save-manual').addEventListener('click', () => {
-        const name = document.getElementById('man-name').value.trim();
-        const meal = document.getElementById('man-meal').value;
-        const kcalRaw = document.getElementById('man-kcal').value;
-        const kcal = Math.max(0, Math.round(Number(kcalRaw) || 0));
-        const protein = Math.max(0, Number(document.getElementById('man-p').value) || 0);
-        const carbs = Math.max(0, Number(document.getElementById('man-c').value) || 0);
-        const fat = Math.max(0, Number(document.getElementById('man-f').value) || 0);
-        const saveFav = document.getElementById('man-save-fav').checked;
+      const micBtn = document.getElementById('btn-mic-toggle');
+      const voiceTextarea = document.getElementById('voice-text');
+      const apiKeyInput = document.getElementById('gemini-api-key-input');
+      const aiModeBadge = document.getElementById('ai-mode-badge');
+      const apiKeyFeedback = document.getElementById('api-key-feedback');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-        if (!name) {
-          showToast('Bitte einen Namen eingeben.', true);
+      function syncApiKeyUi() {
+        const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 0);
+        if (apiKeyInput.value !== state.geminiApiKey) {
+          apiKeyInput.value = state.geminiApiKey || '';
+        }
+        if (hasKey) {
+          aiModeBadge.textContent = 'Modus: Gemini KI aktiv';
+          aiModeBadge.className = 'status-tag status-ai';
+          apiKeyFeedback.textContent = 'Gemini-API-Key lokal gespeichert. Schätzungen nutzen echte Sprach-/Mengenerkennung + Defizit-Puffer.';
+        } else {
+          aiModeBadge.textContent = 'Modus: Lokaler Schätzer';
+          aiModeBadge.className = 'status-tag status-local';
+          apiKeyFeedback.textContent = 'Kein API-Key hinterlegt: Lokaler Schätzer erkennt Mengen/Lebensmittel (z. B. gekochte Eier) ohne Rührei-Default.';
+        }
+      }
+
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+        const cleaned = (apiKeyInput.value || '').trim();
+        state.geminiApiKey = cleaned;
+        saveStorage(KEYS.GEMINI_KEY, cleaned);
+        syncApiKeyUi();
+        showToast(cleaned ? 'Gemini API-Key lokal gespeichert.' : 'Kein Key eingegeben – lokaler Modus aktiv.');
+      });
+
+      document.getElementById('btn-clear-api-key').addEventListener('click', () => {
+        state.geminiApiKey = '';
+        apiKeyInput.value = '';
+        saveStorage(KEYS.GEMINI_KEY, '');
+        syncApiKeyUi();
+        showToast('API-Key gelöscht.');
+      });
+
+      document.getElementById('btn-test-api-key').addEventListener('click', async () => {
+        const keyToTest = (apiKeyInput.value || state.geminiApiKey || '').trim();
+        if (!keyToTest) {
+          showToast('Bitte zuerst einen Gemini API-Key eingeben.', true);
           return;
         }
-        if (kcalRaw === '' || isNaN(Number(kcalRaw))) {
-          showToast('Bitte Kalorien angeben.', true);
-          return;
+        const testBtn = document.getElementById('btn-test-api-key');
+        testBtn.disabled = true;
+        testBtn.textContent = '⏳ Teste...';
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Antworte nur mit: OK' }] }],
+            }),
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!reply) throw new Error('Leere Antwort');
+          state.geminiApiKey = keyToTest;
+          saveStorage(KEYS.GEMINI_KEY, keyToTest);
+          syncApiKeyUi();
+          showToast('Gemini API-Key funktioniert & wurde gespeichert!');
+        } catch (err) {
+          showToast('API-Key-Test fehlgeschlagen. Key oder Quota prüfen.', true);
+        } finally {
+          testBtn.disabled = false;
+          testBtn.textContent = '🧪 Testen';
+        }
+      });
+
+      if (SpeechRec) {
+        const rec = new SpeechRec();
+        rec.lang = 'de-DE';
+        rec.continuous = true;
+        rec.interimResults = true;
+        state.recognition = rec;
+
+        let baseTranscriptBeforeHold = '';
+        let finalSessionTranscript = '';
+
+        rec.onstart = () => {
+          state.isRecording = true;
+          finalSessionTranscript = '';
+          micBtn.textContent = '🔴 Aufnehmen... (zum Beenden loslassen)';
+          micBtn.classList.add('btn-recording');
+        };
+
+        rec.onresult = (event) => {
+          let interimTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcriptPiece = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalSessionTranscript += transcriptPiece + ' ';
+            } else {
+              interimTranscript += transcriptPiece;
+            }
+          }
+          const spokenCombined = (finalSessionTranscript + interimTranscript).trim();
+          const prefix = baseTranscriptBeforeHold ? baseTranscriptBeforeHold + ' ' : '';
+          voiceTextarea.value = (prefix + spokenCombined).trim();
+        };
+
+        rec.onerror = (ev) => {
+          const errCode = ev && ev.error ? ev.error : 'unknown';
+          stopSpeech();
+          if (errCode !== 'aborted' && errCode !== 'no-speech') {
+            showToast(`Spracherkennung: ${errCode} – Text kann direkt getippt werden.`, true);
+          }
+        };
+
+        rec.onend = () => {
+          // Falls der Nutzer den Button noch gedrückt hält und der Browser die Session beendet, neu starten
+          if (state.isRecording) {
+            baseTranscriptBeforeHold = voiceTextarea.value.trim();
+            finalSessionTranscript = '';
+            try {
+              rec.start();
+              return;
+            } catch (e) {}
+          }
+          stopSpeech();
+        };
+
+        function beginPushToTalk(e) {
+          if (e && e.cancelable) e.preventDefault();
+          if (state.isRecording) return;
+          baseTranscriptBeforeHold = voiceTextarea.value.trim();
+          finalSessionTranscript = '';
+          state.isRecording = true;
+          micBtn.textContent = '🔴 Aufnehmen... (zum Beenden loslassen)';
+          micBtn.classList.add('btn-recording');
+          try {
+            rec.start();
+          } catch (err) {
+            stopSpeech();
+            showToast('Mikrofon konnte nicht gestartet werden.', true);
+          }
         }
 
-        addLogEntry({
-          id: 'log-' + Date.now(),
-          name,
-          meal,
-          kcal,
-          protein,
-          carbs,
-          fat,
-          source: 'Manuell',
+        function endPushToTalk(e) {
+          if (e && e.cancelable) e.preventDefault();
+          if (!state.isRecording) return;
+          state.isRecording = false;
+          try {
+            rec.stop();
+          } catch (err) {}
+          micBtn.textContent = '🎙️ Gedrückt halten zum Sprechen (Deutsch)';
+          micBtn.classList.remove('btn-recording');
+        }
+
+        micBtn.addEventListener('pointerdown', beginPushToTalk);
+        micBtn.addEventListener('pointerup', endPushToTalk);
+        micBtn.addEventListener('pointercancel', endPushToTalk);
+        micBtn.addEventListener('pointerleave', (e) => {
+          if (state.isRecording) endPushToTalk(e);
         });
+      } else {
+        micBtn.textContent = '🎙️ Spracheingabe nicht verfügbar (bitte Text tippen)';
+        micBtn.style.opacity = '0.65';
+      }
+
+      function stopSpeech() {
+        state.isRecording = false;
+        if (state.recognition) {
+          try {
+            state.recognition.stop();
+          } catch (e) {}
+        }
+        if (SpeechRec) {
+          micBtn.textContent = '🎙️ Gedrückt halten zum Sprechen (Deutsch)';
+        }
+        micBtn.classList.remove('btn-recording');
+      }
+
+      document.querySelectorAll('.voice-sample').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          voiceTextarea.value = btn.dataset.text;
+        });
+      });
+
+      // Zahlwörter & Ziffern auf Deutsch in Mengen umwandeln
+      function extractGermanCount(segment) {
+        const numMatch = segment.match(/\b(\d+(?:[.,]\d+)?)\b/);
+        if (numMatch) {
+          const parsed = parseFloat(numMatch[1].replace(',', '.'));
+          if (!isNaN(parsed) && parsed > 0) return parsed;
+        }
+        const wordMap = {
+          ein: 1, eine: 1, einen: 1, einem: 1, einer: 1, eins: 1,
+          zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+        };
+        const tokens = segment.toLowerCase().split(/[^a-zäöüß0-9]+/);
+        for (const tok of tokens) {
+          if (wordMap[tok] !== undefined) return wordMap[tok];
+        }
+        return null;
+      }
+
+      // Präziser lokaler Fallback-Parser ohne Rührei-Fehlzuordnung
+      function localConservativeFallback(text) {
+        const rawSegments = text
+          .split(/\b(?:und|dazu|sowie|plus|mit einer|mit einem|mit zwei|mit drei|mit)\b|,|;|\n/i)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const segments = rawSegments.length > 0 ? rawSegments : [text.trim()];
+        const lowerFull = text.toLowerCase();
+        const isLargePortion = /\b(groß|große|großer|großes|viel|ordentlich|doppelt|riesig|voll)\b/.test(lowerFull);
+        const portionFactor = isLargePortion ? 1.25 : 1.0;
+
+        // Geordnete Regeln: Spezifische Gerichte (z. B. gekochtes Ei vs. Rührei) zuerst prüfen
+        const rules = [
+          {
+            match: /\b(gekocht\w*\s+ei\w*|ei\w*\s+gekocht\w*|hartgekocht\w*|weichgekocht\w*|frühstücksei\w*)\b/i,
+            unitName: (qty) => `${qty === 1 ? '1 gekochtes Ei' : `${qty} gekochte Eier`}`,
+            kcalPerUnit: 88, // ca. 75 kcal + ~17% Puffer
+            pPerUnit: 6.5,
+            cPerUnit: 0.5,
+            fPerUnit: 6.2,
+            defaultQty: 1,
+            note: 'Exakt als gekochtes Ei erkannt (+17% Defizit-Puffer)',
+          },
+          {
+            match: /\b(rührei\w*|rühreier)\b/i,
+            unitName: (qty) => `Rührei (${qty} ${qty === 1 ? 'Ei' : 'Eier'} in Fett)`,
+            kcalPerUnit: 135, // Ei + Bratfett großzügig gepuffert
+            pPerUnit: 7.2,
+            cPerUnit: 0.8,
+            fPerUnit: 11.2,
+            defaultQty: 2,
+            note: 'Rührei inkl. Bratfett & +18% Defizit-Puffer',
+          },
+          {
+            match: /\b(gulasch)\b/i,
+            unitName: () => 'Gulasch (inkl. Sauce & Bratfett)',
+            kcalPerUnit: 430,
+            pPerUnit: 31,
+            cPerUnit: 12,
+            fPerUnit: 27,
+            defaultQty: 1,
+            note: 'Großzügig inkl. Sauce, Öl & +18% Puffer',
+          },
+          {
+            match: /\b(nudel\w*|spaghetti|pasta|makkaroni|penne)\b/i,
+            unitName: (qty) => `Nudeln / Pasta (${qty === 1 ? 'Portion' : `${qty} Portionen`})`,
+            kcalPerUnit: 340,
+            pPerUnit: 11,
+            cPerUnit: 65,
+            fPerUnit: 2.5,
+            defaultQty: 1,
+            note: 'Gekochte Portion inkl. +15% Sicherheitsaufschlag',
+          },
+          {
+            match: /\b(cappuccino)\b/i,
+            unitName: (qty) => `Cappuccino (${qty === 1 ? 'Tasse' : `${qty} Tassen`})`,
+            kcalPerUnit: 115,
+            pPerUnit: 5,
+            cPerUnit: 8.5,
+            fPerUnit: 6,
+            defaultQty: 1,
+            note: 'Mit Milch & +15% Puffer kalkuliert',
+          },
+          {
+            match: /\b(kaffee|milchkaffee|latte|espresso)\b/i,
+            unitName: (qty) => `Kaffee (${qty === 1 ? 'Tasse' : `${qty} Tassen`})`,
+            kcalPerUnit: 45,
+            pPerUnit: 1.5,
+            cPerUnit: 2.5,
+            fPerUnit: 2.2,
+            defaultQty: 1,
+            note: 'Konservativ inkl. kleinem Schuss Milch/Puffer',
+          },
+          {
+            match: /\b(brot|vollkornbrot|scheibe\s+brot|scheiben\s+brot|toast|brötchen)\b/i,
+            unitName: (qty) => `Brot / Brötchen (${qty})`,
+            kcalPerUnit: 145,
+            pPerUnit: 4.5,
+            cPerUnit: 27,
+            fPerUnit: 1.5,
+            defaultQty: 1,
+            note: 'Großzügige Scheibe/Portion inkl. +15% Puffer',
+          },
+          {
+            match: /\b(curry)\b/i,
+            unitName: () => 'Curry mit Sauce & Öl',
+            kcalPerUnit: 480,
+            pPerUnit: 30,
+            cPerUnit: 18,
+            fPerUnit: 30,
+            defaultQty: 1,
+            note: 'Inkl. Kokosmilch/Sauce & +18% Puffer',
+          },
+          {
+            match: /\b(hähnchen|huhn|putenbrust|hähnchenbrust|fleisch)\b/i,
+            unitName: (qty) => `Fleisch / Hähnchen (${qty === 1 ? 'Portion' : `${qty} Portionen`})`,
+            kcalPerUnit: 260,
+            pPerUnit: 36,
+            cPerUnit: 1,
+            fPerUnit: 11,
+            defaultQty: 1,
+            note: 'Inkl. Bratfett & +15% Sicherheitsaufschlag',
+          },
+          {
+            match: /\b(reis)\b/i,
+            unitName: (qty) => `Reis (${qty === 1 ? 'Portion' : `${qty} Portionen`})`,
+            kcalPerUnit: 295,
+            pPerUnit: 6,
+            cPerUnit: 63,
+            fPerUnit: 1.2,
+            defaultQty: 1,
+            note: 'Gekochte Portion inkl. +15% Sicherheitsaufschlag',
+          },
+          {
+            match: /\b(schokolade|schokoriegel|süßigkeit|kuchen|keks\w*)\b/i,
+            unitName: (qty) => `Süßigkeit / Schokolade (${qty})`,
+            kcalPerUnit: 185,
+            pPerUnit: 2,
+            cPerUnit: 21,
+            fPerUnit: 10,
+            defaultQty: 1,
+            note: 'Großzügige Portionsschätzung (+15% Puffer)',
+          },
+        ];
+
+        const results = [];
+        const matchedSegments = new Set();
+
+        segments.forEach((seg, segIdx) => {
+          for (const rule of rules) {
+            if (rule.match.test(seg)) {
+              const detectedQty = extractGermanCount(seg);
+              const qty = detectedQty !== null ? detectedQty : rule.defaultQty;
+              const factor = qty * portionFactor;
+
+              results.push({
+                selected: true,
+                name: rule.unitName(qty),
+                kcal: Math.round(rule.kcalPerUnit * factor),
+                protein: Number((rule.pPerUnit * factor).toFixed(1)),
+                carbs: Number((rule.cPerUnit * factor).toFixed(1)),
+                fat: Number((rule.fPerUnit * factor).toFixed(1)),
+                reason: rule.note,
+              });
+              matchedSegments.add(segIdx);
+              break;
+            }
+          }
+        });
+
+        // Falls ein Teiltext keiner spezifischen Regel entsprach, als eigenen Posten ohne Rührei-Default erfassen
+        segments.forEach((seg, segIdx) => {
+          if (!matchedSegments.has(segIdx) && seg.length > 1) {
+            const qty = extractGermanCount(seg) || 1;
+            const factor = qty * portionFactor;
+            results.push({
+              selected: true,
+              name: seg.slice(0, 55),
+              kcal: Math.round(240 * factor),
+              protein: Number((10 * factor).toFixed(1)),
+              carbs: Number((26 * factor).toFixed(1)),
+              fat: Number((10 * factor).toFixed(1)),
+              reason: 'Allgemeine Schätzung inkl. +18% Defizit-Puffer',
+            });
+          }
+        });
+
+        if (results.length === 0) {
+          results.push({
+            selected: true,
+            name: text.trim().slice(0, 55),
+            kcal: Math.round(260 * portionFactor),
+            protein: Number((10 * portionFactor).toFixed(1)),
+            carbs: Number((28 * portionFactor).toFixed(1)),
+            fat: Number((11 * portionFactor).toFixed(1)),
+            reason: 'Konservative Schätzung inkl. +18% Defizit-Puffer',
+          });
+        }
+
+        return { items: results, usedGemini: false };
+      }
+
+      async function estimateWithGeminiOrFallback(description) {
+        const apiKey = (apiKeyInput.value || state.geminiApiKey || '').trim();
+        if (!apiKey) {
+          return localConservativeFallback(description);
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const systemInstruction =
+          'Du bist ein präziser, konservativer Ernährungs-Assistent für Menschen im Kaloriendefizit. ' +
+          '1. Erfasse EXAKT die genannten Lebensmittel und Mengenangaben aus der deutschen Eingabe (z. B. "zwei gekochte Eier" bleibt exakt als gekochte Eier erhalten und wird NIEMALS zu Rührei oder anderen Gerichten umgedeutet). ' +
+          '2. Zerlege zusammengesetzte Mahlzeiten in sinnvolle Einzelposten. ' +
+          '3. Wende einen großzügigen konservativen Kalorienpuffer von +15% bis +20% (inkl. versteckter Fette/Saucen/Portionsgrößen) an, damit der Nutzer zuverlässig im Kaloriendefizit bleibt. ' +
+          '4. Antworte ausschließlich als valides JSON-Array mit Objekten im Format: ' +
+          '[{"name": string, "kcal": number, "protein": number, "carbs": number, "fat": number, "reason": string}].';
+
+        const payload = {
+          contents: [{ parts: [{ text: `Mahlzeit-Eingabe: "${description}"` }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+          },
+        };
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('Keine Antwort erhalten');
+          }
+          const cleanedJson = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+          const parsed = JSON.parse(cleanedJson);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            throw new Error('Ungültige Postenliste');
+          }
+
+          const mapped = parsed.map((it) => ({
+            selected: true,
+            name: String(it.name || 'Lebensmittel'),
+            kcal: Math.max(0, Math.round(Number(it.kcal) || 0)),
+            protein: Number((Number(it.protein) || 0).toFixed(1)),
+            carbs: Number((Number(it.carbs) || 0).toFixed(1)),
+            fat: Number((Number(it.fat) || 0).toFixed(1)),
+            reason: String(it.reason || 'Gemini-Schätzung inkl. +15–20% Defizit-Puffer'),
+          }));
+
+          return { items: mapped, usedGemini: true };
+        } catch (err) {
+          showToast('Gemini-Anfrage fehlgeschlagen – nutze lokalen Schätzer.', true);
+          return localConservativeFallback(description);
+        }
+      }
+
+      document.getElementById('btn-estimate-ai').addEventListener('click', async () => {
+        stopSpeech();
+        const desc = voiceTextarea.value.trim();
+        if (!desc) {
+          showToast('Bitte beschreibe zuerst deine Mahlzeit.', true);
+          return;
+        }
+
+        const btn = document.getElementById('btn-estimate-ai');
+        btn.disabled = true;
+        btn.textContent = '⏳ Schätze...';
+
+        const outcome = await estimateWithGeminiOrFallback(desc);
+        state.aiItems = outcome.items;
+
+        btn.disabled = false;
+        btn.textContent = '✨ Großzügig schätzen';
+
+        document.getElementById('ai-source-caption').textContent = outcome.usedGemini
+          ? 'Geschätzt mit Gemini KI (inkl. +15–20% Puffer)'
+          : 'Geschätzt mit lokalem Schätzer (inkl. Puffer)';
+
+        renderAiItems();
+        document.getElementById('ai-results-card').style.display = 'block';
+      });
 
         if (saveFav) {
           state.favorites.unshift({
@@ -2184,6 +2608,7 @@
       // =====================================================================
       // 11. START
       // =====================================================================
+      syncApiKeyUi();
       fillProfileForm();
       renderDiary();
     })();
